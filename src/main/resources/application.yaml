@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: products-api
+  web:
+    error:
+      include-message: always
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/tienda
+    username: tienda
+    password: tienda123
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    open-in-view: false
+
+  data:
+    web:
+      pageable:
+        serialization-mode: via-dto
+
+logging:
+  level:
+    root: INFO
+    pe.edu.tecsup.productsapi: DEBUG
+
