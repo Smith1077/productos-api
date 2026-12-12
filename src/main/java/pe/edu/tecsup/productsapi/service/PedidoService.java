@@ -2,6 +2,10 @@ package pe.edu.tecsup.productsapi.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import pe.edu.tecsup.productsapi.dto.DetallePedidoRequest;
 import pe.edu.tecsup.productsapi.dto.PedidoRequest;
 import pe.edu.tecsup.productsapi.dto.PedidoResponse;
+import pe.edu.tecsup.productsapi.dto.PedidoResumenResponse;
 import pe.edu.tecsup.productsapi.mapper.PedidoMapper;
 import pe.edu.tecsup.productsapi.model.Cliente;
 import pe.edu.tecsup.productsapi.model.DetallePedido;
@@ -36,6 +41,31 @@ public class PedidoService {
     private final ClienteRepository clienteRepository;
     private final ProductoRepository productoRepository;
     private final PedidoMapper mapper;
+
+    public PedidoResponse buscar(Long id) {
+        return pedidoRepository.buscarCompletoPorId(id)
+                .map(mapper::toResponse)
+                .orElseThrow(() -> {
+                    log.warn("Pedido {} no encontrado", id);
+                    return new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Pedido no encontrado");
+                });
+    }
+
+    public Page<PedidoResumenResponse> listarPorCliente(Long clienteId, Pageable pageable) {
+        if (!clienteRepository.existsById(clienteId)) {
+            log.warn("Cliente {} no encontrado", clienteId);
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Cliente no encontrado");
+        }
+
+        Pageable ordenado = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Order.desc("fecha"), Sort.Order.desc("id")));
+        return pedidoRepository.findByClienteId(clienteId, ordenado)
+                .map(mapper::toResumenResponse);
+    }
 
     @Transactional
     public PedidoResponse crear(PedidoRequest request) {

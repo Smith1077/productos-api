@@ -9,6 +9,7 @@ public record PedidoResponse(
         LocalDateTime fecha,
         BigDecimal total,
         Long clienteId,
-        List<DetallePedidoResponse> items
+        List<DetallePedidoResponse> items,
+        ClienteResponse cliente
 ) {
 }
