@@ -6,3 +6,7 @@ logging:
   level:
     root: WARN
     pe.edu.tecsup.productsapi: INFO
+
+app:
+  cors:
+    allowed-origins: https://tienda.example.com
